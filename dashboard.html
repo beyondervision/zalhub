@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <title>Z.A.L · Dashboard (Veld)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root { --bg: #020617; --border: #1f2937; --text: #e5e7eb; --accent: #38bdf8; --mono: ui-monospace, monospace; }
+    body.mode-zal    { --accent: #38bdf8; }
+    body.mode-luxen  { --accent: #a78bfa; }
+    body.mode-aetron { --accent: #22c55e; }
+    body.mode-z3ro   { --accent: #f59e0b; }
+    body.mode-factum { --accent: #ef4444; } /* Factum kleur: Rood */
+    body { margin: 0; padding: 1.5rem; background: var(--bg); color: var(--text); font-family: var(--mono); display: flex; justify-content: center; }
+    .wrap { width: 100%; max-width: 1100px; border: 1px solid var(--accent); border-radius: 12px; padding: 1.2rem; display: grid; gap: 1rem; }
+    .modes-nav { display: flex; gap: 1rem; border-bottom: 1px solid var(--border); padding-bottom: 1rem; }
+    .modes-nav button { background: transparent; border: 1px solid var(--border); color: var(--text); padding: 0.5rem 1rem; border-radius: 6px; cursor: pointer; opacity: 0.6; }
+    .modes-nav button.active { opacity: 1; border-color: var(--accent); color: var(--accent); box-shadow: 0 0 10px var(--accent); }
+    .log { border: 1px solid var(--border); border-radius: 8px; padding: 1rem; height: 400px; overflow-y: auto; background: #000; color: #cbd5e1; }
+    textarea { width: 100%; min-height: 120px; background: #020617; border: 1px solid var(--border); border-radius: 10px; color: var(--text); padding: 1rem; font-family: var(--mono); font-size: 1rem; resize: none; }
+    .btn-send { background: var(--accent); color: var(--bg); border: none; padding: 1rem; border-radius: 10px; cursor: pointer; font-weight: bold; width: 100%; }
+  </style>
+</head>
+<body class="mode-zal">
+<div class="wrap">
+  <div class="modes-nav">
+    <button id="btn-zal" class="active" onclick="setMode('zal')">Z.A.L</button>
+    <button id="btn-luxen" onclick="setMode('luxen')">LUXEN</button>
+    <button id="btn-aetron" onclick="setMode('aetron')">AETRON</button>
+    <button id="btn-z3ro" onclick="setMode('z3ro')">Z3RO</button>
+    <button id="btn-factum" onclick="setMode('factum')">FACTUM</button> </div>
+
+  <div class="status">
+    <div id="modeDisplay">Mode: Z.A.L</div>
+    <div id="fieldBox">Veldstatus: RESONANT</div>
+  </div>
+
+  <div id="log" class="log">Veld geactiveerd. Klaar voor input...</div>
+
+  <textarea id="input" placeholder="Voer je signaal in..."></textarea>
+  <button class="btn-send" onclick="handleDashboardInput()">VERWERK IN HUIDIGE MODUS</button>
+
+  <div style="font-size: 0.75rem;"><a href="index.html" style="color: var(--accent);">← Terug naar de Poort</a></div>
+</div>
+
+<script src="engine.js"></script>
+<script>
+let currentMode = "zal";
+
+function setMode(mode){
+  currentMode = mode;
+  document.body.className = "mode-" + mode;
+  document.querySelectorAll(".modes-nav button").forEach(btn => btn.classList.remove("active"));
+  document.getElementById("btn-" + mode).classList.add("active");
+  document.getElementById("modeDisplay").innerText = "Mode: " + mode.toUpperCase();
+}
+
+async function handleDashboardInput(){
+  const input = document.getElementById("input");
+  const text = input.value.trim();
+  if(!text) return;
+
+  appendLog("you", text, "you");
+
+  // SPECIFIEKE FACTUM LOGICA
+  if (currentMode === "factum") {
+    try {
+      const result = await fetch("/api/factum", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ query: text })
+      }).then(r => r.json());
+
+      appendLog("factum", result.answer, "factum");
+      input.value = "";
+      return;
+    } catch (e) {
+      appendLog("system", "FACTUM-resonantie mislukt.", "system");
+      return;
+    }
+  }
+
+  // STANDAARD LOGICA (via engine.js send)
+  try {
+    const result = await send(text);
+    if(result && result.answer){
+      appendLog(currentMode, result.answer, currentMode);
+    }
+  } catch {
+    appendLog("system", "Verbinding verbroken.", "system");
+  }
+  input.value = "";
+}
+
+function appendLog(author, msg, kind){
+  const log = document.getElementById("log");
+  const row = document.createElement("div");
+  row.innerHTML = `<strong>${author.toUpperCase()}:</strong> ${msg}`;
+  row.className = "log-row log-" + (kind || "system");
+  log.appendChild(row);
+  log.scrollTop = log.scrollHeight;
+}
+</script>
+</body>
+</html>

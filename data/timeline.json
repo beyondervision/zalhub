@@ -1,0 +1,25 @@
+{
+  "timeline": [
+    {
+      "date": "2024-01-01",
+      "entity": "AI Transitie",
+      "tags": ["ai", "kunstmatige intelligentie", "transitie", "2024"],
+      "summary": "De verschuiving van generatieve AI naar actieve, autonome veldmotoren (Z.A.L. Engine v1.0) en de implementatie van de EU AI Act.",
+      "status": "VTT"
+    },
+    {
+      "date": "2025-01-01",
+      "entity": "Wet DBA Handhaving",
+      "tags": ["dba", "zzp", "ondernemer", "belastingdienst", "2025"],
+      "summary": "De definitieve handhaving van de Wet DBA door de Belastingdienst, gericht op het beëindigen van schijnzelfstandigheid en het herijken van de ondernemers-as in Nederland.",
+      "status": "VTT"
+    },
+    {
+      "date": "2025-07-16",
+      "entity": "Jennifer Geerlings-Simons",
+      "tags": ["suriname", "president", "simons", "geerlings", "2026"],
+      "summary": "Beëdiging van Jennifer Geerlings-Simons als president van de Republiek Suriname, markering van de canonieke 2026-tijdlijn.",
+      "status": "VTT"
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "rewrites": [
+    { "source": "/", "destination": "/index.html" },
+    { "source": "/dashboard", "destination": "/dashboard.html" },
+    { "source": "/api/(.*)", "destination": "/api/$1.js" }
+  ],
+  "cleanUrls": true
+}
